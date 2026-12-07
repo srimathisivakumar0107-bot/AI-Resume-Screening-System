@@ -28,12 +28,14 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 def get_db_connection():
     return mysql.connector.connect(
-        host="localhost",
-        user="root",
+        host=os.environ.get("DB_HOST"),
+        port=int(os.environ.get("DB_PORT", 4000)),
+        user=os.environ.get("DB_USER"),
         password=os.environ.get("DB_PASSWORD"),
-        database="ai_resume_screening"
+        database=os.environ.get("DB_NAME"),
+        ssl_ca=os.path.join(os.path.dirname(__file__), "isrgrootx1.pem"),
+        ssl_verify_cert=True
     )
-
 
 # ---------------- SKILL DATABASE ----------------
 
