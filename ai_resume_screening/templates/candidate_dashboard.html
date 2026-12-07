@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Candidate Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4ff;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .dashboard {
+            background: white;
+            max-width: 650px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        h1 {
+            color: #243b80;
+        }
+
+        a {
+            display: block;
+            background: #3156c9;
+            color: white;
+            text-decoration: none;
+            padding: 13px;
+            margin: 12px auto;
+            max-width: 350px;
+            border-radius: 6px;
+        }
+
+        a:hover {
+            background: #1d347f;
+        }
+
+        .screening {
+            background: #16834a;
+        }
+
+        .results {
+            background: #7b42b5;
+        }
+
+        .skills {
+            background: #e67e22;
+        }
+
+        .logout {
+            background: #d93636;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <h1>Candidate Dashboard</h1>
+
+    <h2>Welcome {{ user_name }}!</h2>
+
+    <p>Manage your profile, resume and job applications.</p>
+
+    <a href="/candidate-profile">My Profile</a>
+
+    <a href="/upload-resume">Upload Resume</a>
+
+    <a href="/find-jobs">Find Jobs</a>
+
+    <a href="/my-applications">My Applications</a>
+
+    <a href="/run-screening" class="screening">
+        Run AI Resume Screening
+    </a>
+
+    <a href="/screening-results" class="results">
+        View Screening Results
+    </a>
+
+    <a href="/skill-gap-analysis" class="skills">
+        Skill Gap Analysis
+    </a>
+
+    <a href="/logout" class="logout">Logout</a>
+
+</div>
+
+</body>
+</html>

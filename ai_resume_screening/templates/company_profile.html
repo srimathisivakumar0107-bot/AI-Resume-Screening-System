@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HR Company Profile</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f0f4ff;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            width: 400px;
+            max-width: 90%;
+            margin: auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        input, textarea {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h2>Company Profile</h2>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <input type="text"
+               name="company_name"
+               placeholder="Company Name"
+               value="{{ profile.company_name or '' }}"
+               required>
+
+        <input type="text"
+               name="designation"
+               placeholder="Your Designation"
+               value="{{ profile.designation or '' }}"
+               required>
+
+        <textarea name="company_details"
+                  placeholder="Company Details"
+                  required>{{ profile.company_details or '' }}</textarea>
+
+        <button type="submit">Save Profile</button>
+
+    </form>
+
+    <br>
+    <a href="/hr-dashboard">Back to Dashboard</a>
+
+</div>
+</body>
+</html>

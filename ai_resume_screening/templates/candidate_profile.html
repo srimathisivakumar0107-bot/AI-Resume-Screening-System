@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Candidate Profile</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4ff;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            max-width: 450px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>My Profile</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/candidate-profile">
+
+        <input type="text" name="name"
+               value="{{ candidate.name }}"
+               placeholder="Full Name" required>
+
+        <input type="email" name="email"
+               value="{{ candidate.email }}"
+               placeholder="Email" required>
+
+        <input type="text" name="phone"
+               value="{{ candidate.phone or '' }}"
+               placeholder="Phone Number">
+
+        <input type="text" name="skills"
+               value="{{ candidate.skills or '' }}"
+               placeholder="Skills">
+
+        <button type="submit">Update Profile</button>
+
+    </form>
+
+    <a href="/candidate-dashboard">Back to Dashboard</a>
+</div>
+
+</body>
+</html>

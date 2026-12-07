@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Post a Job</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4ff;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Post a Job</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/post-job">
+
+        <input type="text" name="job_title"
+               placeholder="Job Title" required>
+
+        <input type="text" name="company_name"
+               placeholder="Company Name" required>
+
+        <textarea name="required_skills"
+                  placeholder="Required Skills"
+                  rows="4" required></textarea>
+
+        <input type="number" name="experience_required"
+               placeholder="Experience Required (Years)"
+               min="0" required>
+
+        <input type="text" name="location"
+               placeholder="Job Location" required>
+
+        <input type="text" name="salary"
+               placeholder="Salary" required>
+
+        <button type="submit">Post Job</button>
+
+    </form>
+
+    <p><a href="/hr-dashboard">Back to Dashboard</a></p>
+</div>
+
+</body>
+</html>

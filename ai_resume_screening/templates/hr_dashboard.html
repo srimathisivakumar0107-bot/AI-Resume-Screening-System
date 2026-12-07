@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI & ML - HR Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #1e293b;
+            text-align: center;
+        }
+
+        .ai-section {
+            margin-top: 25px;
+            padding: 22px;
+            background: #eff6ff;
+            border-left: 5px solid #2563eb;
+            border-radius: 10px;
+        }
+
+        .ai-section h2 {
+            color: #1e40af;
+            margin-top: 0;
+        }
+
+        .ai-section p {
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        .ai-list {
+            line-height: 2;
+            color: #1e293b;
+        }
+
+        .technology {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 7px 12px;
+            margin: 5px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .jobs-section {
+            margin-top: 30px;
+        }
+
+        .jobs-section h2 {
+            color: #1e293b;
+        }
+
+        .job-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 20px;
+            margin-top: 15px;
+            border-radius: 10px;
+        }
+
+        .job-card h3 {
+            color: #2563eb;
+            margin-top: 0;
+        }
+
+        .job-card p {
+            color: #334155;
+            line-height: 1.7;
+        }
+
+        .no-jobs {
+            background: #fff7ed;
+            padding: 15px;
+            border-radius: 8px;
+            color: #9a3412;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .menu a {
+            display: block;
+            background: #2563eb;
+            color: white;
+            padding: 18px;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .menu a:hover {
+            background: #1d4ed8;
+        }
+
+        .menu .logout {
+            background: #dc2626;
+        }
+
+        .menu .logout:hover {
+            background: #b91c1c;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI & ML Resume Screening System</h1>
+
+    <h3>Welcome, {{ session.get('name', 'HR') }}!</h3>
+
+    <!-- AI FEATURES -->
+
+    <div class="ai-section">
+
+        <h2>AI & Machine Learning Features</h2>
+
+        <p>
+            This system uses Natural Language Processing and
+            Machine Learning techniques to analyze resumes
+            and match candidates with job requirements.
+        </p>
+
+        <ul class="ai-list">
+            <li>AI-based Resume Skill Extraction</li>
+            <li>TF-IDF Text Vectorization</li>
+            <li>Cosine Similarity Matching</li>
+            <li>Automatic Resume Match Percentage</li>
+            <li>Candidate Ranking and Recommendations</li>
+            <li>Skill Gap Analysis</li>
+        </ul>
+
+        <h3>Technologies Used</h3>
+
+        <span class="technology">Python</span>
+        <span class="technology">Flask</span>
+        <span class="technology">Machine Learning</span>
+        <span class="technology">NLP</span>
+        <span class="technology">Scikit-learn</span>
+        <span class="technology">TF-IDF</span>
+        <span class="technology">MySQL</span>
+
+    </div>
+
+    <!-- POSTED JOB DETAILS -->
+
+    <div class="jobs-section">
+
+        <h2>Posted Job Details</h2>
+
+        {% if jobs %}
+
+            {% for job in jobs %}
+
+                <div class="job-card">
+
+                    <h3>{{ job.job_title }}</h3>
+
+                    <p>
+                        <strong>Company:</strong>
+                        {{ job.company_name }}
+                    </p>
+
+                    <p>
+                        <strong>Required Skills:</strong>
+                        {{ job.required_skills }}
+                    </p>
+
+                    <p>
+                        <strong>Experience:</strong>
+                        {{ job.experience_required }}
+                    </p>
+
+                    <p>
+                        <strong>Location:</strong>
+                        {{ job.location }}
+                    </p>
+
+                    <p>
+                        <strong>Salary:</strong>
+                        {{ job.salary }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="no-jobs">
+                No jobs have been posted yet.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- DASHBOARD BUTTONS -->
+
+    <div class="menu">
+
+        <a href="{{ url_for('post_job') }}">Post New Job</a>
+
+        <a href="{{ url_for('manage_jobs') }}">Manage Jobs</a>
+
+        <a href="{{ url_for('view_candidates') }}">View Candidates</a>
+
+        <a href="{{ url_for('company_profile') }}">Company Profile</a>
+
+        <a href="{{ url_for('hr_screening_results') }}">Screening Results</a>
+
+        <a href="{{ url_for('candidate_ranking') }}">Candidate Ranking</a>
+
+        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

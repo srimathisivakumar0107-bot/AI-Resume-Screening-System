@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Applied Candidates</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4ff;
+            padding: 30px;
+        }
+        .container {
+            max-width: 1300px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background: #2563eb;
+            color: white;
+        }
+        button {
+            padding: 9px 13px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            margin: 3px;
+        }
+        .shortlist {
+            background: #16a34a;
+        }
+        .reject {
+            background: #dc2626;
+        }
+        .status {
+            font-weight: bold;
+        }
+        .message {
+            background: #d1fae5;
+            padding: 12px;
+            border-radius: 6px;
+            color: #065f46;
+        }
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Applied Candidates</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Skills</th>
+            <th>Experience</th>
+            <th>Job</th>
+            <th>Company</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+
+        {% for candidate in candidates %}
+        <tr>
+            <td>{{ candidate.candidate_id }}</td>
+            <td>{{ candidate.name }}</td>
+            <td>{{ candidate.email }}</td>
+            <td>{{ candidate.phone }}</td>
+            <td>{{ candidate.skills or 'Not Added' }}</td>
+            <td>{{ candidate.experience }} years</td>
+            <td>{{ candidate.job_title }}</td>
+            <td>{{ candidate.company_name }}</td>
+            <td class="status">{{ candidate.status }}</td>
+
+            <td>
+                <form method="POST"
+                      action="/update-application-status/{{ candidate.application_id }}/Shortlisted">
+                    <button class="shortlist" type="submit">
+                        Shortlist
+                    </button>
+                </form>
+
+                <form method="POST"
+                      action="/update-application-status/{{ candidate.application_id }}/Rejected">
+                    <button class="reject" type="submit">
+                        Reject
+                    </button>
+                </form>
+            </td>
+        </tr>
+
+        {% else %}
+        <tr>
+            <td colspan="10">No Candidates Applied Yet!</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <a class="back" href="/hr-dashboard">Back to HR Dashboard</a>
+
+</div>
+</body>
+</html>

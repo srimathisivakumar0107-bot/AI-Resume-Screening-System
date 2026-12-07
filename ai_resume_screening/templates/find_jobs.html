@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Find Jobs</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #222;
+        }
+
+        .search-box, .job-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            width: 25%;
+        }
+
+        button, .clear {
+            padding: 10px 18px;
+            background: #1769aa;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .apply {
+            background: #16834a;
+        }
+
+        .job-card h2 {
+            color: #1769aa;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Find Jobs</h1>
+
+    <div class="search-box">
+        <form method="GET" action="{{ url_for('find_jobs') }}">
+
+            <input type="text"
+                   name="title"
+                   placeholder="Job Title"
+                   value="{{ request.args.get('title', '') }}">
+
+            <input type="text"
+                   name="location"
+                   placeholder="Location"
+                   value="{{ request.args.get('location', '') }}">
+
+            <input type="text"
+                   name="skills"
+                   placeholder="Skills"
+                   value="{{ request.args.get('skills', '') }}">
+
+            <button type="submit">Search Jobs</button>
+
+            <a href="{{ url_for('find_jobs') }}" class="clear">
+                Clear
+            </a>
+        </form>
+    </div>
+
+    {% for job in jobs %}
+    <div class="job-card">
+
+        <h2>{{ job.job_title }}</h2>
+
+        <p><b>Company:</b> {{ job.company_name }}</p>
+        <p><b>Required Skills:</b> {{ job.required_skills }}</p>
+        <p><b>Experience:</b> {{ job.experience_required }} years</p>
+        <p><b>Location:</b> {{ job.location }}</p>
+        <p><b>Salary:</b> {{ job.salary }}</p>
+
+        <form method="POST"
+              action="{{ url_for('apply_job', job_id=job.id) }}">
+
+            <button type="submit" class="apply">
+                Apply Now
+            </button>
+
+        </form>
+
+    </div>
+    {% else %}
+        <p>No jobs found.</p>
+    {% endfor %}
+
+    <br>
+    <a href="{{ url_for('candidate_dashboard') }}">Back to Dashboard</a>
+
+</div>
+</body>
+</html>

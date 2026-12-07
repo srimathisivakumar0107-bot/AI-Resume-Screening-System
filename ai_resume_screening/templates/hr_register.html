@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HR Registration</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f0f4ff;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            max-width: 400px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #16a34a;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>HR Registration</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/hr-register">
+
+        <input type="text" name="name"
+               placeholder="Full Name" required>
+
+        <input type="email" name="email"
+               placeholder="Email" required>
+
+        <input type="password" name="password"
+               placeholder="Password" required>
+
+        <input type="text" name="company_name"
+               placeholder="Company Name" required>
+
+        <input type="text" name="designation"
+               placeholder="Designation" required>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <p>Already registered?</p>
+    <a href="/hr-login">HR Login</a>
+
+    <p><a href="/">Back to Home</a></p>
+</div>
+
+</body>
+</html>

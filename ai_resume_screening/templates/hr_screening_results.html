@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Screening Results</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 25px;
+            margin: 0;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 25px;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .download {
+            background: #16a34a;
+            color: white;
+            padding: 9px 14px;
+            text-decoration: none;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            background: #1d4ed8;
+            color: white;
+            padding: 12px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .empty {
+            color: #64748b;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>AI Resume Screening Results</h1>
+
+<div class="container">
+
+<table>
+    <thead>
+        <tr>
+            <th>Candidate Name</th>
+            <th>Email</th>
+            <th>Job Title</th>
+            <th>Company</th>
+            <th>Match Percentage</th>
+            <th>Score</th>
+            <th>Recommendation</th>
+            <th>Resume</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+    {% for result in results %}
+
+        <tr>
+            <td>{{ result.name or 'Not Available' }}</td>
+
+            <td>{{ result.email or 'Not Available' }}</td>
+
+            <td>{{ result.job_title or 'Not Available' }}</td>
+
+            <td>{{ result.company_name or 'Not Available' }}</td>
+
+            <td>
+                {{ "%.2f"|format(result.match_percentage|default(0, true)|float) }}%
+            </td>
+
+            <td>
+                {{ result.score|default(0, true) }}
+            </td>
+
+            <td>
+                {{ result.recommendation or 'Pending' }}
+            </td>
+
+            <td>
+                {% if result.resume_id %}
+                    <a class="download"
+                       href="{{ url_for('download_resume', resume_id=result.resume_id) }}">
+                        Download Resume
+                    </a>
+                {% else %}
+                    Not Available
+                {% endif %}
+            </td>
+        </tr>
+
+    {% else %}
+
+        <tr>
+            <td colspan="8" class="empty">
+                No screening results available.
+            </td>
+        </tr>
+
+    {% endfor %}
+
+    </tbody>
+</table>
+
+</div>
+
+<a href="{{ url_for('hr_dashboard') }}" class="back">
+    Back to HR Dashboard
+</a>
+
+</body>
+</html>

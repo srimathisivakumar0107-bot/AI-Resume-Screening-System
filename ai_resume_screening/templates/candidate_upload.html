@@ -1,0 +1,344 @@
+
+from flask import Flask, render_template, request, redirect, url_for, flash, session
+import mysql.connector
+import os
+import uuid
+from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
+
+app = Flask(__name__)
+app.secret_key = "resume_screening_secret_key"
+
+UPLOAD_FOLDER = "uploads"
+ALLOWED_EXTENSIONS = {"pdf"}
+
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+
+
+def get_db_connection():
+    return mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password="YOUR_WORKING_MYSQL_PASSWORD",
+        database="ai_resume_screening"
+    )
+
+
+def allowed_file(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/candidate-register", methods=["GET", "POST"])
+def candidate_register():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+        phone = request.form.get("phone", "").strip()
+        skills = request.form.get("skills", "").strip()
+
+        if not name or not email or not password:
+            flash("Please fill all required fields!")
+            return redirect(url_for("candidate_register"))
+
+        connection = None
+        cursor = None
+
+        try:
+            connection = get_db_connection()
+            cursor = connection.cursor()
+
+            hashed_password = generate_password_hash(password)
+
+            cursor.execute(
+                """INSERT INTO users (name, email, password, role)
+                VALUES (%s, %s, %s, %s)""",
+                (name, email, hashed_password, "candidate")
+            )
+
+            cursor.execute(
+                """INSERT INTO candidate
+                (name, email, phone, skills, experience)
+                VALUES (%s, %s, %s, %s, %s)""",
+                (name, email, phone or None, skills or None, None)
+            )
+
+            connection.commit()
+            flash("Candidate Registration Successful!")
+            return redirect(url_for("candidate_login"))
+
+        except mysql.connector.IntegrityError:
+            if connection:
+                connection.rollback()
+            flash("Email already registered!")
+
+        except mysql.connector.Error as e:
+            if connection:
+                connection.rollback()
+            flash(f"Database Error: {e}")
+
+        finally:
+            if cursor:
+                cursor.close()
+            if connection and connection.is_connected():
+                connection.close()
+
+    return render_template("candidate_register.html")
+
+
+@app.route("/candidate-login", methods=["GET", "POST"])
+def candidate_login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+
+        connection = None
+        cursor = None
+
+        try:
+            connection = get_db_connection()
+            cursor = connection.cursor(dictionary=True)
+
+            cursor.execute(
+                "SELECT * FROM users WHERE email = %s AND role = %s",
+                (email, "candidate")
+            )
+            user = cursor.fetchone()
+
+            if user and check_password_hash(user["password"], password):
+                session["user_id"] = user["id"]
+                session["user_name"] = user["name"]
+                session["role"] = "candidate"
+                return redirect(url_for("candidate_dashboard"))
+
+            flash("Invalid email or password!")
+
+        except mysql.connector.Error as e:
+            flash(f"Database Error: {e}")
+
+        finally:
+            if cursor:
+                cursor.close()
+            if connection and connection.is_connected():
+                connection.close()
+
+    return render_template("candidate_login.html")
+
+
+@app.route("/candidate-dashboard")
+def candidate_dashboard():
+    if "user_id" not in session or session.get("role") != "candidate":
+        return redirect(url_for("candidate_login"))
+
+    return render_template("candidate_dashboard.html")
+
+
+@app.route("/candidate-profile", methods=["GET", "POST"])
+def candidate_profile():
+    if "user_id" not in session or session.get("role") != "candidate":
+        return redirect(url_for("candidate_login"))
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        if request.method == "POST":
+            name = request.form.get("name", "").strip()
+            email = request.form.get("email", "").strip()
+            phone = request.form.get("phone", "").strip()
+            skills = request.form.get("skills", "").strip()
+
+            if not name or not email:
+                flash("Name and email are required!")
+                return redirect(url_for("candidate_profile"))
+
+            cursor.execute(
+                "SELECT email FROM users WHERE id = %s",
+                (session["user_id"],)
+            )
+            old_user = cursor.fetchone()
+
+            if not old_user:
+                session.clear()
+                return redirect(url_for("candidate_login"))
+
+            old_email = old_user["email"]
+
+            cursor.execute(
+                "UPDATE users SET name = %s, email = %s WHERE id = %s",
+                (name, email, session["user_id"])
+            )
+
+            cursor.execute(
+                """UPDATE candidate
+                SET name = %s, email = %s, phone = %s, skills = %s
+                WHERE email = %s""",
+                (name, email, phone or None, skills or None, old_email)
+            )
+
+            connection.commit()
+            session["user_name"] = name
+            flash("Profile updated successfully!")
+            return redirect(url_for("candidate_profile"))
+
+        cursor.execute(
+            """SELECT c.name, c.email, c.phone, c.skills
+            FROM candidate c
+            INNER JOIN users u ON c.email = u.email
+            WHERE u.id = %s""",
+            (session["user_id"],)
+        )
+
+        candidate = cursor.fetchone()
+
+        if not candidate:
+            flash("Candidate profile not found!")
+            return redirect(url_for("candidate_dashboard"))
+
+        return render_template("candidate_profile.html", candidate=candidate)
+
+    except mysql.connector.IntegrityError:
+        if connection:
+            connection.rollback()
+        flash("This email is already registered!")
+
+    except mysql.connector.Error as e:
+        if connection:
+            connection.rollback()
+        flash(f"Database Error: {e}")
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+    return redirect(url_for("candidate_profile"))
+
+
+@app.route("/upload-resume", methods=["GET", "POST"])
+def upload_resume():
+    if "user_id" not in session or session.get("role") != "candidate":
+        return redirect(url_for("candidate_login"))
+
+    if request.method == "POST":
+        if "resume" not in request.files:
+            flash("Please select a PDF resume!")
+            return redirect(url_for("upload_resume"))
+
+        file = request.files["resume"]
+
+        if file.filename == "":
+            flash("Please select a file!")
+            return redirect(url_for("upload_resume"))
+
+        if not allowed_file(file.filename):
+            flash("Only PDF files are allowed!")
+            return redirect(url_for("upload_resume"))
+
+        connection = None
+        cursor = None
+        saved_path = None
+
+        try:
+            connection = get_db_connection()
+            cursor = connection.cursor(dictionary=True)
+
+            cursor.execute(
+                """SELECT id FROM candidate
+                WHERE email = (
+                    SELECT email FROM users WHERE id = %s
+                )""",
+                (session["user_id"],)
+            )
+            candidate = cursor.fetchone()
+
+            if not candidate:
+                flash("Candidate profile not found!")
+                return redirect(url_for("candidate_dashboard"))
+
+            candidate_id = candidate["id"]
+
+            original_name = secure_filename(file.filename)
+            unique_name = f"{candidate_id}_{uuid.uuid4().hex}_{original_name}"
+            saved_path = os.path.join(
+                app.config["UPLOAD_FOLDER"], unique_name
+            )
+
+            file.save(saved_path)
+
+            cursor.execute(
+                """INSERT INTO resumes
+                (candidate_id, file_name, file_path, extracted_text)
+                VALUES (%s, %s, %s, %s)""",
+                (candidate_id, original_name, saved_path, "")
+            )
+
+            connection.commit()
+            flash("Resume uploaded successfully!")
+            return redirect(url_for("candidate_dashboard"))
+
+        except mysql.connector.Error as e:
+            if connection:
+                connection.rollback()
+            if saved_path and os.path.exists(saved_path):
+                os.remove(saved_path)
+            flash(f"Database Error: {e}")
+
+        except OSError as e:
+            flash(f"File Error: {e}")
+
+        finally:
+            if cursor:
+                cursor.close()
+            if connection and connection.is_connected():
+                connection.close()
+
+        return redirect(url_for("upload_resume"))
+
+    return render_template("upload_resume.html")
+
+
+@app.route("/hr-login")
+def hr_login():
+    return render_template("hr_login.html")
+
+
+@app.route("/hr-register")
+def hr_register():
+    return render_template("hr_register.html")
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("home"))
+
+
+@app.route("/test-db")
+def test_db():
+    connection = None
+
+    try:
+        connection = get_db_connection()
+        return "MySQL Database Connected Successfully!"
+
+    except mysql.connector.Error as e:
+        return f"Database Connection Error: {e}"
+
+    finally:
+        if connection and connection.is_connected():
+            connection.close()
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

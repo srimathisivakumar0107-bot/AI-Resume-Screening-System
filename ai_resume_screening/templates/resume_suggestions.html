@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Improvement Suggestions</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            margin: 0;
+            padding: 25px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #173b70;
+        }
+
+        h2 {
+            color: #245b9e;
+            margin-top: 28px;
+        }
+
+        .score {
+            background: #eaf3ff;
+            padding: 18px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .percentage {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1769aa;
+        }
+
+        .section {
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        li {
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+
+        .matched {
+            color: #16834a;
+        }
+
+        .missing {
+            color: #d35400;
+        }
+
+        .suggestion {
+            color: #245b9e;
+        }
+
+        .tips {
+            color: #444;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 22px;
+            background: #245b9e;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .back-btn:hover {
+            background: #173b70;
+        }
+
+        .empty {
+            color: #777;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Resume Improvement Suggestions</h1>
+
+    <h2>Job Details</h2>
+
+    <div class="section">
+        <p><b>Job Title:</b> {{ job_title }}</p>
+        <p><b>Company:</b> {{ company_name }}</p>
+    </div>
+
+    <div class="score">
+        <p>Resume Match Percentage</p>
+        <div class="percentage">{{ match_percentage }}%</div>
+    </div>
+
+    <h2>Matched Skills</h2>
+
+    <div class="section">
+        {% if matched_skills %}
+            <ul>
+                {% for skill in matched_skills %}
+                    <li class="matched">{{ skill }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">No matching technical skills found.</p>
+        {% endif %}
+    </div>
+
+    <h2>Missing Skills</h2>
+
+    <div class="section">
+        {% if missing_skills %}
+            <ul>
+                {% for skill in missing_skills %}
+                    <li class="missing">{{ skill }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="matched">Great! No required skills are missing.</p>
+        {% endif %}
+    </div>
+
+    <h2>Skill Improvement Suggestions</h2>
+
+    <div class="section">
+        {% if suggestions %}
+            <ul>
+                {% for item in suggestions %}
+                    <li class="suggestion">
+                        <b>{{ item.skill }}</b> -
+                        {{ item.suggestion }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">No additional skill suggestions.</p>
+        {% endif %}
+    </div>
+
+    <h2>Resume Improvement Tips</h2>
+
+    <div class="section">
+        {% if improvement_tips %}
+            <ul>
+                {% for tip in improvement_tips %}
+                    <li class="tips">{{ tip }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">No additional tips available.</p>
+        {% endif %}
+    </div>
+
+    <a href="{{ url_for('screening_results') }}" class="back-btn">
+        Back to Screening Results
+    </a>
+
+</div>
+
+</body>
+</html>

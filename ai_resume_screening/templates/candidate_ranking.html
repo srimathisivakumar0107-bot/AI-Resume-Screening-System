@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Candidate Ranking</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #222;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 25px;
+            box-shadow: 0 2px 10px #ddd;
+        }
+
+        th, td {
+            padding: 13px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #1769aa;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        .score {
+            font-weight: bold;
+            color: #16834a;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 11px 20px;
+            background: #1769aa;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            background: white;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Candidate Ranking System</h1>
+
+    <p class="subtitle">
+        Candidates ranked by Resume Match Percentage
+    </p>
+
+    {% if rankings %}
+
+    <table>
+        <tr>
+            <th>Rank</th>
+            <th>Candidate</th>
+            <th>Email</th>
+            <th>Job Title</th>
+            <th>Skills</th>
+            <th>Experience</th>
+            <th>Match %</th>
+            <th>Recommendation</th>
+            <th>Status</th>
+        </tr>
+
+        {% for candidate in rankings %}
+
+        <tr>
+            <td>{{ loop.index }}</td>
+
+            <td>{{ candidate.name }}</td>
+
+            <td>{{ candidate.email }}</td>
+
+            <td>{{ candidate.job_title }}</td>
+
+            <td>{{ candidate.skills or 'Not Added' }}</td>
+
+            <td>{{ candidate.experience }} years</td>
+
+            <td class="score">
+                {{ "%.2f"|format(candidate.match_percentage) }}%
+            </td>
+
+            <td>{{ candidate.recommendation }}</td>
+
+            <td class="status">
+                {{ candidate.status }}
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+    <div class="empty">
+        <h3>No Candidates Found!</h3>
+        <p>Candidates who apply for jobs will appear here.</p>
+    </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('hr_dashboard') }}" class="back">
+        Back to HR Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

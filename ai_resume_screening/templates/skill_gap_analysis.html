@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Skill Gap Analysis</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            padding: 30px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            background: #242b64;
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .job-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .job-card h2 {
+            color: #242b64;
+            margin-bottom: 8px;
+        }
+
+        .company {
+            color: #777;
+            margin-bottom: 20px;
+        }
+
+        .percentage {
+            font-size: 32px;
+            font-weight: bold;
+            color: #16834a;
+            margin: 15px 0;
+        }
+
+        .progress {
+            height: 14px;
+            background: #e5e7eb;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #16834a;
+            border-radius: 20px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .stat {
+            background: #f0f2f8;
+            padding: 12px 18px;
+            border-radius: 8px;
+        }
+
+        .skills {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .skill-box {
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .matched {
+            background: #e8f8ef;
+        }
+
+        .missing {
+            background: #fff0f0;
+        }
+
+        .skill-box h3 {
+            margin-bottom: 15px;
+        }
+
+        .matched h3 {
+            color: #16834a;
+        }
+
+        .missing h3 {
+            color: #d83232;
+        }
+
+        .skill {
+            display: inline-block;
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 20px;
+            font-size: 13px;
+            background: white;
+        }
+
+        .suggestions {
+            margin-top: 22px;
+            padding: 20px;
+            background: #eef2ff;
+            border-radius: 10px;
+        }
+
+        .suggestions h3 {
+            color: #242b64;
+            margin-bottom: 15px;
+        }
+
+        .recommendation {
+            background: white;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .recommendation strong {
+            color: #242b64;
+        }
+
+        .back {
+            display: inline-block;
+            background: #242b64;
+            color: white;
+            padding: 12px 22px;
+            text-decoration: none;
+            border-radius: 7px;
+            margin-top: 15px;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        @media(max-width: 650px) {
+            .skills {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>Advanced Skill Gap Analysis</h1>
+        <p>Analyze your skills and discover what you need to learn.</p>
+    </div>
+
+    {% if results %}
+
+        {% for job in results %}
+
+        <div class="job-card">
+
+            <h2>{{ job.job_title }}</h2>
+            <p class="company">Company: {{ job.company_name }}</p>
+
+            <h3>Overall Skill Match</h3>
+
+            <div class="percentage">
+                {{ "%.1f"|format(job.percentage) }}%
+            </div>
+
+            <div class="progress">
+                <div class="progress-bar"
+                     style="width: {{ job.percentage }}%;">
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    Total Skills: {{ job.total_skills }}
+                </div>
+
+                <div class="stat">
+                    Matched: {{ job.matched_count }}
+                </div>
+
+                <div class="stat">
+                    Missing: {{ job.missing_count }}
+                </div>
+            </div>
+
+            <div class="skills">
+
+                <div class="skill-box matched">
+                    <h3>Matched Skills</h3>
+
+                    {% if job.matched_skills %}
+                        {% for skill in job.matched_skills %}
+                            <span class="skill">✓ {{ skill }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <p>No matched skills found.</p>
+                    {% endif %}
+                </div>
+
+                <div class="skill-box missing">
+                    <h3>Missing Skills</h3>
+
+                    {% if job.missing_skills %}
+                        {% for skill in job.missing_skills %}
+                            <span class="skill">✗ {{ skill }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <p>No missing skills found!</p>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <div class="suggestions">
+                <h3>Learning Recommendations</h3>
+
+                {% if job.recommendations %}
+
+                    {% for item in job.recommendations %}
+                        <div class="recommendation">
+                            <strong>{{ item.skill }}</strong>
+                            <p>{{ item.suggestion }}</p>
+                        </div>
+                    {% endfor %}
+
+                {% else %}
+                    <p>
+                        You have matched all listed skills.
+                        Keep practicing and improving your knowledge!
+                    </p>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No Skill Gap Results Available</h3>
+            <p>Please upload your resume and try again.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('candidate_dashboard') }}" class="back">
+        Back to Dashboard
+    </a>
+
+</div>
+</body>
+</html>
